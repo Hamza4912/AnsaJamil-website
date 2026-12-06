@@ -5,3 +5,10 @@
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
+
+# Serve the app for client-side routes (e.g. /blog/:slug) so direct visits and refreshes don't 404.
+# Static files and /.netlify/functions/* are matched first, since this rule isn't forced.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
