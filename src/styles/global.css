@@ -341,6 +341,7 @@ summary { cursor: pointer; font-weight: 500 }
   box-shadow: var(--shadow);
 }
 #book form > * { min-width: 0; max-width: 100%; margin: 0 }
+#book form .booking-label { color: var(--ink); font-size: .88rem; font-weight: 500 }
 #book form input, #book form select {
   display: block;
   width: 100%;
@@ -364,8 +365,10 @@ summary { cursor: pointer; font-weight: 500 }
 #book form .form-status { font-weight: 500 }
 #book form .form-status-success { color: #326c47 }
 #book form .form-status-error { color: #b42318 }
+#book form .form-status-info { color: var(--lavd) }
 [data-theme="dark"] #book form .form-status-success { color: #b5d9b7 }
 [data-theme="dark"] #book form .form-status-error { color: #ffaaa0 }
+#book form .booking-whatsapp-fallback { background: var(--sage); border-color: var(--sage); color: var(--btnt) }
 #contact .btn + .btn { margin-left: 10px }
 
 /* Contact and footer */
