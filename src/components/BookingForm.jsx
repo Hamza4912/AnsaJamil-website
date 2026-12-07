@@ -54,7 +54,7 @@ export default function BookingForm({ service, setService }) {
     setStatus({ type: "loading", message: "Sending your inquiry..." });
 
     try {
-      const response = await fetch("/.netlify/functions/send-booking", {
+      const response = await fetch("/api/send-booking", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -66,12 +66,12 @@ export default function BookingForm({ service, setService }) {
           preferredTime: f.get("t"),
         }),
       });
-      const result = await response.json();
+      const result = await response.json().catch(() => null);
 
-      if (!response.ok || result.success !== true) {
+      if (!response.ok || result?.success !== true) {
         setStatus({
           type: "error",
-          message: result.error || "We couldn't send your inquiry. Please try again or contact Ansa directly.",
+          message: result?.error || `Email service returned an unexpected response (HTTP ${response.status}). Please try again or contact Ansa directly.`,
         });
         return;
       }

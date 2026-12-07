@@ -1,10 +1,4 @@
-import nodemailer from "nodemailer";
-import { services } from "../../src/data/services.js";
-import { EMAIL } from "../../src/utils/email.js";
-
-const audiences = new Set(["Child or teen", "Adult", "Parent guidance"]);
-const modes = new Set(["Online", "On-site"]);
-const serviceNames = new Set(services.map(({ title }) => title));
+import { sendBooking } from "../../server/send-booking.mjs";
 
 const json = (body, status = 200, extraHeaders = {}) =>
   new Response(JSON.stringify(body), {
@@ -15,11 +9,6 @@ const json = (body, status = 200, extraHeaders = {}) =>
       ...extraHeaders,
     },
   });
-
-const field = (value, maxLength) =>
-  typeof value === "string" && value.trim().length <= maxLength
-    ? value.trim()
-    : "";
 
 export default async (request) => {
   if (request.method !== "POST") {
@@ -33,6 +22,7 @@ export default async (request) => {
     return json({ error: "Send the inquiry as valid JSON." }, 400);
   }
 
+<<<<<<< HEAD
   if (!input || typeof input !== "object" || Array.isArray(input)) {
     return json({ error: "The inquiry data is invalid." }, 400);
   }
@@ -93,4 +83,8 @@ export default async (request) => {
   }
 
   return json({ success: true });
+=======
+  const result = await sendBooking(input);
+  return json(result.body, result.status);
+>>>>>>> 0bcd5d4 (Add Vercel booking email API)
 };

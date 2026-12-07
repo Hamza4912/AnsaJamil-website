@@ -6,9 +6,15 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
+<<<<<<< HEAD
 # Serve the app for client-side routes (e.g. /blog/:slug) so direct visits and refreshes don't 404.
 # Static files and /.netlify/functions/* are matched first, since this rule isn't forced.
 [[redirects]]
   from = "/*"
   to = "/index.html"
+=======
+[[redirects]]
+  from = "/api/send-booking"
+  to = "/.netlify/functions/send-booking"
+>>>>>>> 0bcd5d4 (Add Vercel booking email API)
   status = 200
