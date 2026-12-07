@@ -415,12 +415,15 @@ footer p { margin-top: 12px }
   .tt .lbl { display: none }
   .grid { grid-template-columns: 1fr }
   .actions .btn { width: 100% }
+  #contact .btn { width: 100%; min-width: 0 }
+  #contact .btn + .btn { margin-left: 0; margin-top: 10px }
   .panel { padding: 20px }
   .opts { padding-left: 0 }
   #book form { padding: 18px }
   .wa { padding: 14px; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)) }
   .wa span { display: none }
   footer .w { grid-template-columns: 1fr; gap: 28px }
+  footer a { overflow-wrap: anywhere }
   #home { padding-top: 48px }
   #home::before { transform: scale(.75); transform-origin: top left }
   .photo { max-width: 250px; border-width: 6px; box-shadow: 10px 10px 0 var(--lavd), var(--shadow) }
