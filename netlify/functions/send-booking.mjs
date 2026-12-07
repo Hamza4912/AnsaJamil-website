@@ -73,7 +73,7 @@ export default async (request) => {
   try {
     await transporter.sendMail({
       from: `"Ansa Jamil Website" <${user}>`,
-      to: EMAIL,
+      to: process.env.BOOKING_EMAIL?.trim() || EMAIL,
       replyTo: isEmail ? contact : undefined,
       subject: "New appointment inquiry",
       text: [
