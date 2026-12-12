@@ -3,10 +3,12 @@ import { services } from "../data/services";
 import { wa } from "../utils/whatsapp";
 import { LuSend } from "react-icons/lu";
 
+const PLATFORMS = ["Google Meet", "Zoom", "WhatsApp video call"];
+
 export default function BookingForm({ service, setService }) {
   const [status, setStatus] = useState(null);
   const [sending, setSending] = useState(false);
-  const [channel, setChannel] = useState("email");
+  const [channel, setChannel] = useState("");
   const [whatsappDraft, setWhatsappDraft] = useState("");
 
   const submit = async (e) => {
@@ -18,26 +20,28 @@ export default function BookingForm({ service, setService }) {
     const digits = contact.replace(/\D/g, "");
     const isPhone = /^\+?[\d\s().-]+$/.test(contact) && digits.length >= 7 && digits.length <= 15;
 
+    const contactInput = form.elements.namedItem("c");
     if (channel === "email" && !isEmail) {
-      const contactInput = form.elements.namedItem("c");
       contactInput.setCustomValidity("Enter a valid email address for email booking.");
       contactInput.reportValidity();
       return;
     }
     if (channel === "whatsapp" && !isPhone) {
-      const contactInput = form.elements.namedItem("c");
       contactInput.setCustomValidity("Enter a valid WhatsApp number, including its country code.");
       contactInput.reportValidity();
       return;
     }
 
+    const platform = String(f.get("platform") || "");
+
     const text = [
       "Appointment inquiry",
       `Name: ${f.get("n")}`,
       `Contact: ${contact}`,
-      `For: ${f.get("w")}`,
+      `For: ${f.get("audience")}`,
       `Service: ${services[service].title}`,
-      `Mode: ${f.get("m")}`,
+      "Mode: Online",
+      `Platform: ${platform}`,
       `Preferred time: ${f.get("t") || "Flexible"}`,
     ].join("\n");
 
@@ -60,9 +64,9 @@ export default function BookingForm({ service, setService }) {
         body: JSON.stringify({
           name: f.get("n"),
           contact,
-          audience: f.get("w"),
+          audience: f.get("audience"),
           service: services[service].title,
-          mode: f.get("m"),
+          platform,
           preferredTime: f.get("t"),
         }),
       });
@@ -78,6 +82,7 @@ export default function BookingForm({ service, setService }) {
 
       setStatus({ type: "success", message: "Your booking request was emailed directly to Ansa. She’ll reply using the contact details you provided." });
       form.reset();
+      setChannel("");
     } catch {
       setStatus({
         type: "error",
@@ -91,32 +96,49 @@ export default function BookingForm({ service, setService }) {
   return (
     <section id="book">
       <div className="w">
-        <h2>Book an appointment</h2>
-        <p>Send an inquiry and I’ll reply with available times. Please don’t include private clinical details here; we’ll talk through them in session.</p>
+        <h2>Book an online session</h2>
+        <p>Sessions are held online. Send an inquiry and I’ll reply with available times. Please don’t include private clinical details here; we’ll talk through them in session.</p>
         <form onSubmit={submit}>
           <input name="n" placeholder="Your name" required autoComplete="name" />
+
           <label className="booking-label" htmlFor="booking-channel">How would you like to send your booking?</label>
-          <select id="booking-channel" value={channel}
+          <select id="booking-channel" required value={channel}
             onChange={(e) => {
               setChannel(e.target.value);
               setStatus(null);
               setWhatsappDraft("");
             }}>
+            <option value="" disabled>Choose email or WhatsApp</option>
             <option value="email">Email directly to Ansa</option>
             <option value="whatsapp">WhatsApp message</option>
           </select>
-          <input name="c" type={channel === "email" ? "email" : "tel"}
-            placeholder={channel === "email" ? "Your email address" : "Your WhatsApp number"}
-            required autoComplete={channel === "email" ? "email" : "tel"}
+
+          <input name="c" type={channel === "whatsapp" ? "tel" : "email"}
+            placeholder={channel === "whatsapp" ? "Your WhatsApp number (with country code)" : "Your email address"}
+            required autoComplete={channel === "whatsapp" ? "tel" : "email"}
             onChange={(e) => e.currentTarget.setCustomValidity("")} />
-          <select name="w"><option>Child or teen</option><option>Adult</option><option>Parent guidance</option></select>
+
+          <select name="audience" required defaultValue="">
+            <option value="" disabled>Who is the session for?</option>
+            <option>Child or teen</option>
+            <option>Adult</option>
+            <option>Parent guidance</option>
+          </select>
+
           <select value={service} onChange={(e) => setService(+e.target.value)}>
             {services.map((s, i) => <option key={s.title} value={i}>{s.title}</option>)}
           </select>
-          <select name="m"><option>Online</option><option>On-site</option></select>
+
+          <select name="platform" required defaultValue="">
+            <option value="" disabled>Preferred platform</option>
+            {PLATFORMS.map((p) => <option key={p}>{p}</option>)}
+          </select>
+          <small>Ansa will send the meeting link once your session is confirmed.</small>
+
           <input name="t" placeholder="Preferred days and times" />
+
           <button className="btn" type="submit" disabled={sending}>
-            <LuSend /> {sending ? "Sending..." : channel === "email" ? "Send by email" : "Continue to WhatsApp"}
+            <LuSend /> {sending ? "Sending..." : channel === "whatsapp" ? "Continue to WhatsApp" : "Send by email"}
           </button>
           <small>Email bookings are sent directly. WhatsApp opens a prepared message for you to review and send.</small>
           {status && (

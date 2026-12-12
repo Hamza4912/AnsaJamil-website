@@ -3,7 +3,7 @@ import { services } from "../src/data/services.js";
 import { EMAIL } from "../src/utils/email.js";
 
 const audiences = new Set(["Child or teen", "Adult", "Parent guidance"]);
-const modes = new Set(["Online", "On-site"]);
+const platforms = new Set(["Google Meet", "Zoom", "WhatsApp video call"]);
 const serviceNames = new Set(services.map(({ title }) => title));
 
 const field = (value, maxLength) =>
@@ -20,7 +20,7 @@ export async function sendBooking(input) {
   const contact = field(input.contact, 254);
   const audience = field(input.audience, 50);
   const service = field(input.service, 160);
-  const mode = field(input.mode, 20);
+  const platform = field(input.platform, 40);
   const preferredTime = field(input.preferredTime ?? "", 200);
   const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
   const phoneDigits = contact.replace(/\D/g, "");
@@ -35,7 +35,7 @@ export async function sendBooking(input) {
     (!isEmail && !isPhone) ||
     !audiences.has(audience) ||
     !serviceNames.has(service) ||
-    !modes.has(mode) ||
+    !platforms.has(platform) ||
     (input.preferredTime !== undefined && !preferredTime && input.preferredTime !== "")
   ) {
     return {
@@ -63,15 +63,16 @@ export async function sendBooking(input) {
       from: `"Ansa Jamil Website" <${user}>`,
       to: EMAIL,
       replyTo: isEmail ? contact : undefined,
-      subject: "New appointment inquiry",
+      subject: "New online session inquiry",
       text: [
-        "A new appointment inquiry was submitted.",
+        "A new online session inquiry was submitted.",
         "",
         `Name: ${name}`,
         `Contact: ${contact}`,
         `For: ${audience}`,
         `Service: ${service}`,
-        `Mode: ${mode}`,
+        "Mode: Online",
+        `Platform: ${platform}`,
         `Preferred time: ${preferredTime || "Flexible"}`,
       ].join("\n"),
     });
